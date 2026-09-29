@@ -50,6 +50,19 @@ async function runMigrations() {
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "SecurecheckQuota_deviceId_idx" ON "SecurecheckQuota"("deviceId");`);
 
     console.log('✅ SecureCheck payment & quota tables ready');
+
+    // Cyber-Zero Guardian knowledge base (specialized AI training material)
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "CyberKnowledge" (
+        "id" SERIAL PRIMARY KEY,
+        "category" TEXT NOT NULL,
+        "title" TEXT NOT NULL,
+        "keywords" TEXT NOT NULL,
+        "content" TEXT NOT NULL,
+        "createdAt" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
   } catch (err) {
     console.error('⚠️ Migration warning:', err.message);
     // Non-fatal — tables might already exist

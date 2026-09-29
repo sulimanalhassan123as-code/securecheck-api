@@ -17,6 +17,7 @@ import domainRouter from './routes/domain.routes';
 import { cardsRouter } from './routes/cards.routes';
 import { assistantRouter } from './modules/assistant/assistant.controller';
 import { assistantV2Router } from './modules/assistant/assistant-v2.controller';
+import { cyberaiRouter } from './modules/cyberai/cyberai.controller';
 import { schedulerRouter, tickScheduledScans } from './modules/scheduler/scheduler.controller';
 import { telegramConfigRouter } from './modules/telegram/telegram.controller';
 import { githubRouter, triggerDailySummary } from './modules/github/github.controller';
@@ -93,6 +94,8 @@ app.use('/api/analyzer', historyRouter);
 app.use('/api', cardsRouter);
 app.use('/api/assistant', costlyLimiter, assistantRouter);
 app.use('/api/assistant-v2', costlyLimiter, assistantV2Router);
+// Cyber-Zero Guardian: the cybersecurity-specialized AI (RAG over curated KB)
+app.use('/api/cyberai', costlyLimiter, cyberaiRouter);
 app.use('/api/scheduler', schedulerRouter);
 // Telegram webhook needs to bypass rate limiting
 app.use('/api/telegram', telegramConfigRouter);
