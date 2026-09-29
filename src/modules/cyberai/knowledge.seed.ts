@@ -15,7 +15,7 @@ export const SEED_KB: KbEntry[] = [
   {
     category: "Mobile Money Fraud",
     title: "MoMo (Mobile Money) Fraud Patterns and Defense",
-    keywords: "momo, mobile money, fraud, scam, mtN, vodafone cash, telecom, transfer, ghana, agent",
+    keywords: "momo, mobile money, fraud, scam, mtn, vodafone cash, telecom, transfer, ghana, agent, otp, code, pin, called, caller, phone call, staff, reversal",
     content:
       "Mobile money fraud is the most common cybercrime in Ghana. The main patterns are: (1) Fake agent calls claiming a wrong transfer landed in your account and pressuring you to dial a code that actually transfers YOUR money out. (2) MoMo reversal scams: a fraudster sends money 'by mistake' then calls claiming hardship and asks you to send it back, after which the original transfer is reversed and you lose the money you returned. (3) Promotional fraud: calls claiming you won a MoMo promotion and must pay a 'processing fee' or share a code received by SMS. (4) Vishing: callers posing as MTN/Vodafone/AirtelTigo staff asking you to confirm your PIN or the OTP code just sent to your phone. Defense: NEVER share your MoMo PIN or any OTP code with anyone, including people claiming to be telecom staff. Real staff never ask for PINs or codes. Never dial codes a stranger gives you over the phone. Treat any unexpected money landing in your wallet with suspicion - wait 48 hours before returning 'wrong transfers'. If fraud happens, report immediately to your telecom's fraud line (MTN: 100, Vodafone/Telecel: 110, AirtelTigo: 100) and the Ghana Police Cybercrime Unit.",
   },
@@ -36,7 +36,7 @@ export const SEED_KB: KbEntry[] = [
   {
     category: "Social Engineering",
     title: "Social Engineering: Manipulation Tactics and Countermeasures",
-    keywords: "social engineering, manipulation, pretexting, trust, authority, urgency, phone call, whatsapp, impersonation",
+    keywords: "social engineering, manipulation, pretexting, trust, authority, urgency, phone call, whatsapp, impersonation, otp, staff, caller, called, code, fake call, impersonator, claimed to be",
     content:
       "Social engineering attacks the human, not the machine. Core tactics: authority (posing as police, bank staff, a boss, or MTN support), urgency ('act now or lose access'), reciprocity (offering a small gift or favor first), scarcity ('only 3 slots left'), and familiarity (referencing real details harvested from your social media). Countermeasures: slow down - urgency is the attacker's main weapon, so any pressure to act fast should itself raise suspicion; verify identity through a separate channel - hang up and call the official number yourself; never let anyone remotely control your phone or install apps like AnyDesk, TeamViewer or 'support' APKs at a stranger's request; limit what you post publicly (job, bank, family names make pretexts convincing); and create a family code word for verifying identity in emergencies involving loved ones' accounts.",
   },

@@ -34,14 +34,22 @@ async function ensureSeeded(): Promise<void> {
     `SELECT COUNT(*)::int AS count FROM "CyberKnowledge"`
   );
   const count = Number((rows as { count: number }[])[0]?.count ?? 0);
-  if (count === 0) {
-    for (const e of SEED_KB) {
+  // Refresh curated entries on every process start so KB stays in sync with code;
+  // insert them if this is a fresh database.
+  for (const e of SEED_KB) {
+    const updated = await prisma.$executeRawUnsafe(
+      `UPDATE "CyberKnowledge" SET "category" = $1, "keywords" = $2, "content" = $3 WHERE "title" = $4`,
+      e.category, e.keywords, e.content, e.title
+    );
+    if (updated === 0) {
       await prisma.$executeRawUnsafe(
         `INSERT INTO "CyberKnowledge" ("category", "title", "keywords", "content")
          VALUES ($1, $2, $3, $4)`,
         e.category, e.title, e.keywords, e.content
       );
     }
+  }
+  if (count === 0) {
     console.log(`[cyberai] knowledge base seeded with ${SEED_KB.length} entries`);
   }
   seedChecked = true;
@@ -69,12 +77,18 @@ async function retrieve(query: string, limit = 3): Promise<KbRow[]> {
     const kw = ` ${row.keywords.toLowerCase()} `;
     const title = ` ${row.title.toLowerCase()} `;
     const cat = ` ${row.category.toLowerCase()} `;
+    const body = row.content.toLowerCase();
     let score = 0;
     for (const t of tokens) {
-      if (kw.includes(` ${t}`)) score += 3;
-      if (title.includes(` ${t}`) || title.includes(t)) score += 2;
-      if (cat.includes(t)) score += 2;
-      if (row.content.toLowerCase().includes(t)) score += 1;
+      if (kw.includes(` ${t}`)) score += 6;
+      if (title.includes(t)) score += 3;
+      if (cat.includes(t)) score += 3;
+      if (body.includes(t)) score += 1;
+    }
+    // phrase bonus: adjacent word pairs from the query appearing in keywords
+    for (let i = 0; i < tokens.length - 1; i++) {
+      const gram = `${tokens[i]} ${tokens[i + 1]}`;
+      if (kw.includes(gram)) score += 5;
     }
     return { row, score };
   });
