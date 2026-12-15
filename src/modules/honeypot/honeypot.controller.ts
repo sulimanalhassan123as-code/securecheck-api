@@ -26,7 +26,7 @@ const ADMIN_KEY = process.env.ADMIN_KEY || '';
 // If anyone ever presents it to the real admin endpoints we know exactly how
 // they got it, and when.
 export const CANARY_ADMIN_KEY = 'sc_live_9f3c7a1e5b8d42c6a0e7f2149db63508';
-const CANARY_API_TOKEN = 'sc_tok_5d1a8c3f7b2e4d6908a1c5f3e7b94d20';
+export const CANARY_API_TOKEN = 'sc_tok_5d1a8c3f7b2e4d6908a1c5f3e7b94d20';
 
 export function isHoneypotAdmin(req: Request): boolean {
   const headerKey = req.header('x-admin-key');
