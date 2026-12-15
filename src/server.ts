@@ -11,6 +11,7 @@ import systemRouter from './routes/system.routes';
 import { analyzerRouter } from './modules/analyzer/analyzer.controller';
 import { deepScanRouter } from './modules/analyzer/deepScan.controller';
 import { historyRouter } from './modules/analyzer/history.controller';
+import { honeypotRouter } from './modules/honeypot/honeypot.controller';
 import paymentRouter from './routes/payment.routes';
 import technologyRouter from './routes/technology.routes';
 import domainRouter from './routes/domain.routes';
@@ -92,6 +93,8 @@ app.use('/api/technology', costlyLimiter, technologyRouter);
 app.use('/api/analyzer', costlyLimiter, analyzerRouter);
 app.use('/api/analyzer', deepScanRouter);
 app.use('/api/analyzer', historyRouter);
+// decoys + admin review for unauthorised probing (see honeypot.controller)
+app.use('/api', honeypotRouter);
 app.use('/api', cardsRouter);
 app.use('/api/assistant', costlyLimiter, assistantRouter);
 app.use('/api/assistant-v2', costlyLimiter, assistantV2Router);
@@ -295,6 +298,28 @@ async function autoMigrate() {
       );`,
     },
   ];
+
+  tables.push({
+    name: 'HoneypotHit',
+    sql: `CREATE TABLE IF NOT EXISTS "HoneypotHit" (
+      "id" SERIAL PRIMARY KEY,
+      "kind" TEXT NOT NULL,
+      "ip" TEXT,
+      "country" TEXT,
+      "city" TEXT,
+      "userAgent" TEXT,
+      "method" TEXT,
+      "path" TEXT,
+      "referer" TEXT,
+      "acceptLanguage" TEXT,
+      "username" TEXT,
+      "password" TEXT,
+      "body" TEXT,
+      "score" INTEGER DEFAULT 50,
+      "notes" TEXT,
+      "createdAt" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP
+    );`,
+  });
 
   for (const t of tables) {
     try {

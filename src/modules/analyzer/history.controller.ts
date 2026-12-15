@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { prisma } from '../../config/db';
 import crypto from 'crypto';
 import { verifySupabaseUser } from '../../utils/identity.util';
+import { logHit, CANARY_ADMIN_KEY } from '../honeypot/honeypot.controller';
 
 export const historyRouter = Router();
 
@@ -32,6 +33,18 @@ function verifyAdminToken(token: string): boolean {
 
 function isAdmin(req: Request): boolean {
   const headerKey = req.header('x-admin-key');
+  // Canary: this key only ever existed inside the decoy .env and backup files.
+  // Seeing it here means someone harvested our honeypot and tried the real door.
+  if (headerKey && headerKey === CANARY_ADMIN_KEY) {
+    logHit({
+      kind: 'canary_used',
+      req,
+      username: 'canary_admin_key',
+      body: (req.originalUrl || '').slice(0, 200),
+      notes: 'planted admin key used against the real admin API',
+    }).catch(() => {});
+    return false;
+  }
   const bearer = req.header('authorization')?.replace('Bearer ', '');
   if (headerKey && headerKey === ADMIN_KEY) return true;
   if (bearer && verifyAdminToken(bearer)) return true;
