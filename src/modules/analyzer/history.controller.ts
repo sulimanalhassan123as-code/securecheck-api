@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../../config/db';
 import crypto from 'crypto';
+import { verifySupabaseUser } from '../../utils/identity.util';
 
 export const historyRouter = Router();
 
@@ -60,13 +61,16 @@ historyRouter.get('/history', async (req: Request, res: Response) => {
     if (isAdmin(req)) {
       if (targetUrl) where.targetUrl = targetUrl;
     } else {
-      if (userEmail) {
-        where.userEmail = userEmail;
-      } else if (userId) {
-        where.userId = userId;
-      } else {
-        return res.json({ success: true, count: 0, scans: [] });
+      // Identity must come from a verified Supabase token, never from the URL.
+      const viewer = await verifySupabaseUser(req);
+      if (!viewer) {
+        return res.status(401).json({
+          success: false,
+          error: 'Sign in to view your scan history.',
+        });
       }
+      if (viewer.email) where.userEmail = viewer.email;
+      else where.userId = viewer.id;
       if (targetUrl) where.targetUrl = targetUrl;
     }
 
@@ -129,16 +133,14 @@ historyRouter.get('/scan/:id', async (req: Request, res: Response) => {
       return res.json({ success: true, scan });
     }
 
-    const userEmail = req.query.userEmail as string | undefined;
-    const userId = req.query.userId as string | undefined;
-
-    if (!scan.userEmail && !scan.userId) {
-      return res.status(403).json({ success: false, error: 'Access denied.' });
+    const viewer = await verifySupabaseUser(req);
+    if (!viewer) {
+      return res.status(401).json({ success: false, error: 'Sign in to view this scan.' });
     }
 
     const ownerMatch =
-      (userEmail && scan.userEmail === userEmail) ||
-      (userId && scan.userId === userId);
+      (viewer.email && scan.userEmail === viewer.email) ||
+      (viewer.id && scan.userId === viewer.id);
 
     if (!ownerMatch) {
       return res.status(403).json({ success: false, error: 'Access denied — this scan belongs to another user.' });
@@ -397,8 +399,6 @@ historyRouter.get('/admin/stats', async (req: Request, res: Response) => {
 // Admins get platform-wide totals automatically.
 historyRouter.get('/dashboard-stats', async (req: Request, res: Response) => {
   try {
-    const userEmail = req.query.userEmail as string | undefined;
-    const userId = req.query.userId as string | undefined;
     const admin = isAdmin(req);
 
     const todayStart = new Date();
@@ -409,15 +409,9 @@ historyRouter.get('/dashboard-stats', async (req: Request, res: Response) => {
     let aiWhere: any = { createdAt: { gte: todayStart } };
 
     if (!admin) {
-      if (userEmail) {
-        scanWhere.userEmail = userEmail;
-        allScanWhere.userEmail = userEmail;
-        aiWhere.userEmail = userEmail;
-      } else if (userId) {
-        scanWhere.userId = userId;
-        allScanWhere.userId = userId;
-        aiWhere.userId = userId;
-      } else {
+      // Stats are personal: derived from the verified token only.
+      const viewer = await verifySupabaseUser(req);
+      if (!viewer) {
         return res.json({
           success: true,
           modulesActive: 8,
@@ -425,6 +419,15 @@ historyRouter.get('/dashboard-stats', async (req: Request, res: Response) => {
           threatsFound: 0,
           aiQueriesToday: 0,
         });
+      }
+      if (viewer.email) {
+        scanWhere.userEmail = viewer.email;
+        allScanWhere.userEmail = viewer.email;
+        aiWhere.userEmail = viewer.email;
+      } else {
+        scanWhere.userId = viewer.id;
+        allScanWhere.userId = viewer.id;
+        aiWhere.userId = viewer.id;
       }
     }
 

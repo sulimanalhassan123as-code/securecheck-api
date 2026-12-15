@@ -31,6 +31,7 @@ dotenv.config();
 
 const app = express();
 app.set('trust proxy', true);
+app.disable('x-powered-by'); // do not advertise the stack
 const httpServer = createServer(app);
 
 const io = new Server(httpServer, {
